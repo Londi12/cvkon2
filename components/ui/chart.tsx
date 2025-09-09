@@ -76,20 +76,28 @@ const ChartStyle = ({ id, config }: { id: string; config: ChartConfig }) => {
     return null
   }
 
+  // Sanitize ID to prevent XSS
+  const sanitizedId = id.replace(/[^a-zA-Z0-9-_]/g, '')
+
   return (
     <style
       dangerouslySetInnerHTML={{
         __html: Object.entries(THEMES)
           .map(
             ([theme, prefix]) => `
-${prefix} [data-chart=${id}] {
+${prefix} [data-chart=${sanitizedId}] {
 ${colorConfig
   .map(([key, itemConfig]) => {
+    // Sanitize key and color to prevent XSS
+    const sanitizedKey = key.replace(/[^a-zA-Z0-9-_]/g, '')
     const color =
       itemConfig.theme?.[theme as keyof typeof itemConfig.theme] ||
       itemConfig.color
-    return color ? `  --color-${key}: ${color};` : null
+    // Validate color format (hex, rgb, hsl, or CSS color names)
+    const sanitizedColor = color && /^(#[0-9a-fA-F]{3,8}|rgb\(.*\)|hsl\(.*\)|[a-zA-Z]+)$/.test(color) ? color : null
+    return sanitizedColor ? `  --color-${sanitizedKey}: ${sanitizedColor};` : null
   })
+  .filter(Boolean)
   .join("\n")}
 }
 `

@@ -132,7 +132,23 @@ export const updateCV = async (id: string, cvData: Partial<SavedCV>) => {
     return { data: null, error: null }
   }
 
-  const { data, error } = await supabase.from("saved_cvs").update(cvData).eq("id", id).select().single()
+  // Validate and sanitize input
+  if (!id || typeof id !== 'string' || !/^[a-zA-Z0-9-_]+$/.test(id)) {
+    return { data: null, error: { message: "Invalid ID format" } }
+  }
+
+  // Sanitize cvData to prevent injection
+  const sanitizedData = {
+    name: typeof cvData.name === 'string' ? cvData.name.substring(0, 255) : undefined,
+    template_type: typeof cvData.template_type === 'string' ? cvData.template_type.substring(0, 50) : undefined,
+    template_name: typeof cvData.template_name === 'string' ? cvData.template_name.substring(0, 100) : undefined,
+    cv_data: cvData.cv_data
+  }
+
+  // Remove undefined values
+  Object.keys(sanitizedData).forEach(key => sanitizedData[key] === undefined && delete sanitizedData[key])
+
+  const { data, error } = await supabase.from("saved_cvs").update(sanitizedData).eq("id", id).select().single()
 
   return { data, error }
 }

@@ -2,20 +2,20 @@ import Link from "next/link"
 
 export function SiteFooter() {
   return (
-    <footer className="border-t">
+    <footer className="border-t border-slate-700 bg-slate-900">
       <div className="container px-4 md:px-6 py-8 mx-auto">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-4">
           <div className="space-y-4">
-            <h3 className="text-lg font-medium">CVKonnekt</h3>
-            <p className="text-sm text-gray-600">
+            <h3 className="text-lg font-medium text-white">CVKonnekt</h3>
+            <p className="text-sm text-slate-400">
               Professional CV and cover letter builder for South African job seekers. Built with ❤️ in South Africa.
             </p>
           </div>
           <div className="space-y-4">
-            <h3 className="text-lg font-medium">CV</h3>
+            <h3 className="text-lg font-medium text-white">CV</h3>
             <ul className="space-y-2 text-sm">
               <li>
-                <Link className="text-gray-600 hover:text-emerald-600" href="/cv-templates">
+                <Link className="text-slate-400 hover:text-white" href="/cv-templates">
                   CV Templates
                 </Link>
               </li>
@@ -32,7 +32,7 @@ export function SiteFooter() {
             </ul>
           </div>
           <div className="space-y-4">
-            <h3 className="text-lg font-medium">Cover Letter</h3>
+            <h3 className="text-lg font-medium text-white">Cover Letter</h3>
             <ul className="space-y-2 text-sm">
               <li>
                 <Link className="text-gray-600 hover:text-emerald-600" href="/cover-letter-templates">
@@ -52,7 +52,7 @@ export function SiteFooter() {
             </ul>
           </div>
           <div className="space-y-4">
-            <h3 className="text-lg font-medium">Company</h3>
+            <h3 className="text-lg font-medium text-white">Company</h3>
             <ul className="space-y-2 text-sm">
               <li>
                 <Link className="text-gray-600 hover:text-emerald-600" href="/about">
@@ -77,13 +77,13 @@ export function SiteFooter() {
             </ul>
           </div>
         </div>
-        <div className="flex flex-col sm:flex-row justify-between items-center border-t pt-8 mt-8">
-          <p className="text-xs text-gray-600">© 2024 CVKonnekt. All rights reserved. Made with ❤️ for South Africa.</p>
+        <div className="flex flex-col sm:flex-row justify-between items-center border-t border-slate-700 pt-8 mt-8">
+          <p className="text-xs text-slate-400">© 2024 CVKonnekt. All rights reserved. Made with ❤️ for South Africa.</p>
           <div className="flex gap-4 mt-4 sm:mt-0">
-            <Link className="text-xs text-gray-600 hover:underline" href="/terms">
+            <Link className="text-xs text-slate-400 hover:text-white hover:underline" href="/terms">
               Terms of Service
             </Link>
-            <Link className="text-xs text-gray-600 hover:underline" href="/privacy">
+            <Link className="text-xs text-slate-400 hover:text-white hover:underline" href="/privacy">
               Privacy Policy
             </Link>
           </div>

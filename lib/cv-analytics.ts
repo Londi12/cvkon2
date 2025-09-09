@@ -28,7 +28,10 @@ const countSyllables = (text: string): number => {
 
 // Calculate keyword density
 export const calculateKeywordDensity = (text: string): Map<string, number> => {
-  const words = text.toLowerCase()
+  // Sanitize input to prevent XSS
+  const sanitizedText = typeof text === 'string' ? text.replace(/[<>"'&]/g, '') : ''
+  
+  const words = sanitizedText.toLowerCase()
     .replace(/[^\w\s]/g, '')
     .split(/\s+/)
     .filter(word => word.length > 3); // Ignore short words

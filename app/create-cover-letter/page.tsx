@@ -345,7 +345,7 @@ export default function CreateCoverLetterPage() {
             </div>
             <div className="border rounded-lg overflow-hidden" id="cover-letter-preview">
               <div className="aspect-[1/1.414] overflow-auto">
-                <CoverLetterPreview template={selectedTemplate.type} className="w-full h-full" userData={formData} />
+                <CoverLetterPreview template={selectedTemplate.type} className="w-full h-full cover-letter-preview-content" userData={formData} />
               </div>
             </div>
           </div>

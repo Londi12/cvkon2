@@ -13,9 +13,8 @@ export function SiteHeader() {
 
   const navigationItems = [
     { href: "/cv-templates", label: "CV Templates" },
-    { href: "/cv-examples", label: "CV Examples" },
     { href: "/cover-letter-templates", label: "Cover Letters" },
-    { href: "/cover-letter-examples", label: "Examples" },
+    { href: "/blog", label: "Blog" },
     { href: "/faq", label: "FAQ" },
   ]
 
@@ -25,15 +24,15 @@ export function SiteHeader() {
   }
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b bg-white/95 backdrop-blur supports-[backdrop-filter]:bg-white/60">
+    <header className="sticky top-0 z-50 w-full border-b border-slate-700/50 bg-slate-900/95 backdrop-blur supports-[backdrop-filter]:bg-slate-900/60">
       <div className="container mx-auto px-4 lg:px-6">
         <div className="flex h-16 items-center justify-between">
           {/* Logo */}
           <Link className="flex items-center space-x-2 hover:opacity-80 transition-opacity" href="/">
-            <div className="flex items-center justify-center w-8 h-8 bg-emerald-600 rounded-lg">
+            <div className="flex items-center justify-center w-8 h-8 bg-gradient-to-r from-blue-500 to-cyan-500 rounded-lg">
               <FileText className="h-5 w-5 text-white" />
             </div>
-            <span className="text-xl font-bold text-gray-900">CVKonnekt</span>
+            <span className="text-xl font-bold text-white">CVKonnekt</span>
           </Link>
 
           {/* Desktop Navigation */}
@@ -42,7 +41,7 @@ export function SiteHeader() {
               <Link
                 key={item.href}
                 href={item.href}
-                className="px-3 py-2 text-sm font-medium text-gray-600 hover:text-emerald-600 hover:bg-emerald-50 rounded-md transition-colors"
+                className="px-3 py-2 text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 rounded-md transition-colors"
               >
                 {item.label}
               </Link>
@@ -91,7 +90,7 @@ export function SiteHeader() {
 
           {/* Mobile Menu Button */}
           <button
-            className="md:hidden p-2 text-gray-600 hover:text-gray-900 hover:bg-gray-100 rounded-md transition-colors"
+            className="md:hidden p-2 text-slate-300 hover:text-white hover:bg-slate-800 rounded-md transition-colors"
             onClick={() => setIsMobileMenuOpen(!isMobileMenuOpen)}
             aria-label="Toggle menu"
           >
@@ -101,13 +100,13 @@ export function SiteHeader() {
 
         {/* Mobile Navigation */}
         {isMobileMenuOpen && (
-          <div className="md:hidden border-t bg-white">
+          <div className="md:hidden border-t border-slate-700 bg-slate-900">
             <div className="px-2 pt-2 pb-3 space-y-1">
               {navigationItems.map((item) => (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="block px-3 py-2 text-base font-medium text-gray-600 hover:text-emerald-600 hover:bg-emerald-50 rounded-md transition-colors"
+                  className="block px-3 py-2 text-base font-medium text-slate-300 hover:text-white hover:bg-slate-800 rounded-md transition-colors"
                   onClick={() => setIsMobileMenuOpen(false)}
                 >
                   {item.label}

@@ -1,27 +1,10 @@
 import { CVData, PersonalInfo, Experience, Education, Skill, Project } from '@/types/cv-types';
 import mammoth from 'mammoth';
 import { fileTypeFromBuffer } from 'file-type';
-import * as pdfjsLib from 'pdfjs-dist/legacy/build/pdf';
+// PDF.js will be imported dynamically server-side only
+import { sanitizeLogMessage } from './security';
 
-// Configure PDF.js worker for server-side usage
-if (typeof window === 'undefined') {
-  // For server-side rendering, we need to handle PDF.js differently
-  const pdfjsWorker = require('pdfjs-dist/build/pdf.worker.entry');
-  (pdfjsLib as any).GlobalWorkerOptions.workerSrc = pdfjsWorker;
-
-  // Polyfill DOMMatrix for Node.js environment
-  class DOMMatrixPolyfill {
-    constructor() {
-      this.isIdentity = true;
-    }
-    multiply() { return this; }
-    invertSelf() { return this; }
-    translate() { return this; }
-    scale() { return this; }
-    rotate() { return this; }
-  }
-  global.DOMMatrix = global.DOMMatrix || DOMMatrixPolyfill;
-}
+// PDF.js configuration will be handled in the extraction function
 
 /**
  * Supported file types for CV parsing
@@ -86,99 +69,17 @@ export async function detectFileType(buffer: Buffer): Promise<CVFileType> {
  * Extract text from a PDF file using pdfjs-dist with better formatting
  */
 export async function extractTextFromPDF(buffer: Buffer): Promise<string> {
+  // Import server-side PDF parser only when needed
+  if (typeof window !== 'undefined') {
+    throw new Error('PDF parsing only available server-side');
+  }
+  
   try {
-    console.log('Starting PDF text extraction...');
-
-    // Convert Buffer to Uint8Array as required by PDF.js
-    const uint8Array = new Uint8Array(buffer);
-    const loadingTask = pdfjsLib.getDocument({ data: uint8Array });
-    const pdf = await loadingTask.promise;
-    console.log(`PDF loaded with ${pdf.numPages} pages`);
-
-    let text = '';
-
-    for (let i = 1; i <= pdf.numPages; i++) {
-      console.log(`Processing page ${i}...`);
-      const page = await pdf.getPage(i);
-      const textContent = await page.getTextContent();
-
-      // Improved text extraction with better positioning and formatting
-      const items = textContent.items as any[];
-
-      // Group items by their vertical position (Y coordinate)
-      const lineMap = new Map<number, {items: any[], x: number}[]>();
-
-      for (const item of items) {
-        if (!item.str.trim()) continue; // Skip empty strings
-
-        const y = Math.round(item.transform[5]); // Round Y position to group nearby items
-        const x = item.transform[4]; // X position
-
-        if (!lineMap.has(y)) {
-          lineMap.set(y, []);
-        }
-
-        lineMap.get(y)!.push({
-          items: [item],
-          x: x
-        });
-      }
-
-      // Sort lines by Y position (top to bottom) and items by X position (left to right)
-      const sortedYs = Array.from(lineMap.keys()).sort((a, b) => b - a); // Descending order (top to bottom)
-
-      let pageText = '';
-
-      for (const y of sortedYs) {
-        const lineItems = lineMap.get(y)!.sort((a, b) => a.x - b.x); // Sort by X position
-
-        let lineText = '';
-        let lastX = 0;
-
-        for (const item of lineItems) {
-          const x = item.x;
-          const str = item.items[0].str;
-
-          // Add appropriate spacing between words based on X distance
-          if (lineText && x - lastX > 10) {
-            lineText += ' ';
-          }
-
-          lineText += str;
-          lastX = x + (str.length * 5); // Approximate the end position
-        }
-
-        if (lineText.trim()) {
-          pageText += lineText.trim() + '\n';
-        }
-      }
-
-      text += pageText + '\n'; // Page separator
-    }
-
-    // Post-processing to clean up the text
-    text = text
-      .replace(/\n{3,}/g, '\n\n') // Replace multiple newlines with double newlines
-      .split('\n')
-      .map(line => {
-        // Preserve structure but clean up excessive spaces within each line
-        return line.replace(/\s{2,}/g, ' ').trim();
-      })
-      .join('\n')
-      .trim();
-
-    console.log('PDF text extraction completed');
-    console.log('Extracted text length:', text.length);
-    console.log('First 200 characters:', text.substring(0, 200));
-
-    if (!text.trim()) {
-      throw new Error('No text extracted from PDF');
-    }
-
-    return text;
+    const { extractTextFromPDFServer } = await import('./pdf-parser-server');
+    return extractTextFromPDFServer(buffer);
   } catch (error) {
-    console.error('Error extracting text from PDF:', error);
-    throw new Error(`Failed to extract text from PDF: ${error instanceof Error ? error.message : 'Unknown error'}`);
+    console.error('Failed to load PDF parser:', error);
+    throw new Error('PDF parsing is not available in this environment');
   }
 }
 
@@ -311,7 +212,7 @@ export async function parseCV(buffer: Buffer): Promise<CVParseResult> {
  */
 export function parseTextToCV(text: string, isOwnTemplate: boolean = false): CVParseResult {
   try {
-    console.log('Starting CV parsing with text:', text.substring(0, 200) + '...'); // Debug log
+    console.log('Starting CV parsing with text:', sanitizeLogMessage(text.substring(0, 200)) + '...'); // Debug log
 
     const personalInfo = extractPersonalInfo(text);
     console.log('Extracted personal info:', personalInfo); // Debug log
@@ -338,7 +239,7 @@ export function parseTextToCV(text: string, isOwnTemplate: boolean = false): CVP
     };
 
     const confidence = calculateConfidence(cvData, isOwnTemplate);
-    console.log('Final CV data:', cvData); // Debug log
+    console.log('Final CV data parsed successfully'); // Debug log
     console.log('Confidence score:', confidence); // Debug log
 
     return {

@@ -9,7 +9,7 @@ import Link from "next/link"
 import { generateCVPDF, downloadBlob } from "@/lib/pdf-utils"
 import type { CVData } from "@/types/cv-types"
 import { type TemplateType } from '@/types/cv-types'
-import { OnboardingWizard } from "@/components/onboarding-wizard"
+
 import { Progress } from "@/components/ui/progress"
 
 import { Button } from "@/components/ui/button"
@@ -26,21 +26,12 @@ import { ATSFloatingPanel } from '@/components/cv-ats-floating-panel'
 import { CVParserDebugPanel } from '@/components/cv-parser-debug-panel'
 import { CVTemplateDetectionMessage } from '@/components/cv-template-detection-message'
 import { OwnTemplateFormAction } from '@/components/own-template-form-action'
-import { parseCV } from "@/lib/cv-parser"
 
 export default function CreateCVPage() {
   const searchParams = useSearchParams()
   const router = useRouter()
   const templateId = searchParams.get("template") || "1"
-  const [showOnboarding, setShowOnboarding] = useState<boolean>(true)
 
-  useEffect(() => {
-    // Check if the user has completed onboarding before, but only on client side
-    if (typeof window !== 'undefined') {
-      const hasCompletedOnboarding = localStorage.getItem("hasCompletedOnboarding")
-      setShowOnboarding(!hasCompletedOnboarding)
-    }
-  }, [])
 
   // Map template IDs to template types
   const templateMap: Record<string, any> = {
@@ -123,25 +114,17 @@ export default function CreateCVPage() {
       setIsLoadingProfile(false)
     }
 
-    if (!showOnboarding) {
-      loadUserProfile()
-    }
-  }, [user, isConfigured, showOnboarding])
+    loadUserProfile()
+  }, [user, isConfigured])
 
-  // Auto-save to localStorage periodically
+  // Auto-save to localStorage with debounce
   useEffect(() => {
-    if (showOnboarding) return;
-
-    // Save immediately on form changes
-    localStorage.setItem('cv-draft', JSON.stringify(formData));
-
-    // Also set up periodic saving
-    const autoSaveInterval = setInterval(() => {
+    const timeoutId = setTimeout(() => {
       localStorage.setItem('cv-draft', JSON.stringify(formData));
-    }, 30000); // Every 30 seconds
+    }, 500); // Debounce for 500ms
 
-    return () => clearInterval(autoSaveInterval);
-  }, [formData, showOnboarding])
+    return () => clearTimeout(timeoutId);
+  }, [formData])
 
   const [isGeneratingPDF, setIsGeneratingPDF] = useState(false)
   const [error, setError] = useState<string | null>(null)
@@ -157,6 +140,7 @@ export default function CreateCVPage() {
 
   const [activeSection, setActiveSection] = useState<string>('personal')
   const sections = ['personal', 'summary', 'experience', 'education', 'skills']
+  const [showATSPanel, setShowATSPanel] = useState(false)
 
   const handleSwitchToDetectedTemplate = () => {
     if (!detectedTemplateType) return;
@@ -338,50 +322,21 @@ export default function CreateCVPage() {
     setDetectedTemplateType(undefined);
 
     try {
-      const uploadFormData = new FormData();
-      uploadFormData.append('file', file);
-      const response = await fetch('/api/parse-cv', {
-        method: 'POST',
-        body: uploadFormData,
-      });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        console.error('CV parsing failed:', errorData);
-        // Store the raw text even if parsing fails
-        setRawCVText(errorData.rawText || '');
-        throw new Error(`API request failed: ${errorData.error || response.status}`);
+      // Use new multi-format parser
+      const { parseDocument } = await import('@/lib/multi-format-parser');
+      const result = await parseDocument(file);
+      
+      if (!result.success) {
+        setParseError(result.error || 'Failed to parse document');
+        return;
       }
-
-      const result = await response.json();
-
-      // Store the raw text and confidence for debugging
-      if (result.rawText) {
-        setRawCVText(result.rawText);
-      }
-
-      if (result.confidence !== undefined) {
-        setParserConfidence(result.confidence);
-      }
-
-      // Handle template detection
-      if (result.ownTemplate) {
-        setIsOwnTemplate(true);
-        // Extract template type from data if available
-        if (typeof result.templateType === 'string') {
-          setDetectedTemplateType(result.templateType);
-
-          // If it matches our current template, show a special message
-          if (result.templateType === selectedTemplate.type) {
-            console.log(`Detected same template type as currently selected: ${result.templateType}`);
-          }
-        }
-      } else {
-        setIsOwnTemplate(false);
-        setDetectedTemplateType(undefined);
-      }
-
-      if (result.data && result.data.personalInfo) {
+      
+      // Store raw text and confidence
+      setRawCVText(result.rawText || '');
+      setParserConfidence(result.confidence);
+      
+      // Update form data
+      if (result.data) {
         setFormData({
           personalInfo: {
             fullName: result.data.personalInfo?.fullName || "",
@@ -399,13 +354,12 @@ export default function CreateCVPage() {
             : formData.education,
           skills: result.data.skills || "",
         });
-      } else {
-        setParseError(result.error || "Failed to parse CV. Please enter your details manually.");
       }
+      
     } catch (err) {
       console.error("Error parsing CV:", err);
       const errorMessage = err instanceof Error ? err.message : "Unknown error occurred";
-      setParseError(`Failed to parse CV: ${errorMessage}. Debug Info: Check the browser console for detailed error logs. There might be an issue with the file processing library. Please try a different file format or enter your details manually.`);
+      setParseError(`Failed to parse CV: ${errorMessage}. Please try a different file format or enter your details manually.`);
     } finally {
       setIsParsingCV(false);
     }
@@ -433,36 +387,18 @@ export default function CreateCVPage() {
   }
 
   const handleInputFocus = (section: string) => (e: React.FocusEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    handleSectionChange(section);
+    if (activeSection !== section) {
+      handleSectionChange(section);
+    }
   };
 
-  const handleOnboardingComplete = (onboardingData: { careerLevel: string; industry: string; jobTitle: string }, templateType: TemplateType) => {
-    // Find the template ID from the type
-    const newTemplateId = Object.keys(templateMap).find(id => templateMap[id].type === templateType) || "1"
-    setSelectedTemplate(templateMap[newTemplateId])
-    setFormData({
-      ...formData,
-      personalInfo: {
-        ...formData.personalInfo,
-        jobTitle: onboardingData.jobTitle,
-      },
-    })
-    setShowOnboarding(false)
-    localStorage.setItem("hasCompletedOnboarding", "true")
-  }
 
-  const handleSkipOnboarding = () => {
-    setShowOnboarding(false)
-    localStorage.setItem("hasCompletedOnboarding", "true")
-  }
-
-  if (showOnboarding) {
-    return <OnboardingWizard onComplete={handleOnboardingComplete} onSkip={handleSkipOnboarding} />
-  }
 
   return (
-    <div className="flex flex-col min-h-screen">
-      <div className="bg-gray-50 border-b">
+    <div className="min-h-screen bg-gradient-to-br from-gray-50 via-white to-gray-100">
+
+
+      <div className="relative z-10 bg-white/80 backdrop-blur-sm border-b border-gray-200/50 shadow-sm">
         <div className="container mx-auto px-4 py-4 flex items-center justify-between">
           <div className="flex items-center gap-4">
             <Link href="/cv-templates">
@@ -589,10 +525,10 @@ export default function CreateCVPage() {
                 />
                 <div className="bg-white p-4 rounded-lg shadow-sm">
                   <h2 className="text-lg font-medium mb-2">Upload Existing CV</h2>
-                  <p className="text-sm text-gray-600 mb-3">Upload your existing CV to auto-fill the fields. Supported formats: PDF, DOCX, TXT.</p>
+                  <p className="text-sm text-gray-600 mb-3">Upload your existing CV to auto-fill the fields. Supported formats: DOCX, TXT, JPG, PNG. Uses OCR for images.</p>
                   <Input 
                     type="file" 
-                    accept=".pdf,.docx,.txt" 
+                    accept=".docx,.txt,.jpg,.jpeg,.png" 
                     onChange={handleFileUpload} 
                     disabled={isParsingCV}
                     className="mb-2"
@@ -897,19 +833,32 @@ export default function CreateCVPage() {
             <div className="sticky top-20">
               <div className="bg-white border rounded-lg p-4 mb-4 flex items-center justify-between">
                 <h2 className="text-lg font-medium">Preview</h2>
-                <Button variant="ghost" size="sm">
-                  <Eye className="h-4 w-4 mr-2" />
-                  Full Preview
-                </Button>
+                <div className="flex items-center gap-2">
+                  <Button 
+                    variant="outline" 
+                    size="sm"
+                    onClick={() => setShowATSPanel(!showATSPanel)}
+                    className="bg-orange-500 hover:bg-orange-600 text-white border-orange-500"
+                  >
+                    <Eye className="h-4 w-4 mr-2" />
+                    ATS Check
+                  </Button>
+                  <Button variant="ghost" size="sm">
+                    <Eye className="h-4 w-4 mr-2" />
+                    Full Preview
+                  </Button>
+                </div>
               </div>
-              <div className="border rounded-lg overflow-hidden relative" id="cv-preview">
-                <div className="aspect-[1/1.414] overflow-auto">
+              <ATSFloatingPanel 
+                cvData={formData as CVData}
+                currentSection={activeSection}
+                isOpen={showATSPanel}
+                onClose={() => setShowATSPanel(false)}
+              />
+              <div className="border rounded-lg overflow-hidden">
+                <div className="aspect-[1/1.414] overflow-auto" id="cv-preview">
                   <CVPreview template={selectedTemplate.type} className="w-full h-full" userData={formData} />
                 </div>
-                <ATSFloatingPanel 
-                  cvData={formData as CVData}
-                  currentSection={activeSection}
-                />
               </div>
             </div>
           </div>
