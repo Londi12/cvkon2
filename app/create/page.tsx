@@ -352,7 +352,9 @@ export default function CreateCVPage() {
           education: Array.isArray(result.data.education) && result.data.education.length > 0 
             ? result.data.education 
             : formData.education,
-          skills: result.data.skills || "",
+          skills: Array.isArray(result.data.skills)
+            ? result.data.skills.join(', ')
+            : (result.data.skills || ""),
         });
       }
       
