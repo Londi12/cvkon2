@@ -116,6 +116,7 @@ export function ATSFloatingPanel({ cvData, currentSection, isOpen = false, onClo
     totalScore += educationScore
     
     // Skills Analysis (10 points max)
+  // Patch: Confirmed typeof check for cvData.skills before .trim() and .split()
     let skillsScore = 0
     if (typeof cvData.skills === "string" && cvData.skills.trim()) {
       const skillsList = cvData.skills.split(',').map(s => s.trim()).filter(s => s.length > 0)
