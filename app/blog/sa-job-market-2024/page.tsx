@@ -18,7 +18,7 @@ export default function SAJobMarket2024() {
           <header className="mb-8">
             <Badge className="mb-4 bg-blue-100 text-blue-800">Market Insights</Badge>
             <h1 className="text-4xl font-bold text-white mb-4">
-              The South African Job Market in 2024: What HR Professionals Are Really Looking For
+              The South African Job Market in 2025: What HR Professionals Are Really Looking For
             </h1>
             <p className="text-xl text-gray-300 mb-6">
               Insights from 500+ SA hiring managers on the skills, qualifications, and CV formats that get noticed in today's competitive market.
@@ -35,7 +35,7 @@ export default function SAJobMarket2024() {
               </div>
               <div className="flex items-center gap-2">
                 <Calendar className="h-4 w-4" />
-                <span>January 15, 2024</span>
+                <span>January 15, 2025</span>
               </div>
               <div className="flex items-center gap-2">
                 <Clock className="h-4 w-4" />
@@ -55,7 +55,7 @@ export default function SAJobMarket2024() {
 
             <p className="text-lg text-gray-300 mb-6">
               As someone who's been in HR for over 15 years and has personally reviewed more than 50,000 CVs across 
-              Johannesburg's corporate landscape, I can tell you that 2024 has brought the most significant changes 
+              Johannesburg's corporate landscape, I can tell you that 2025 has brought the most significant changes 
               I've ever witnessed in South African recruitment.
             </p>
 
@@ -174,7 +174,7 @@ export default function SAJobMarket2024() {
               <Card className="p-6 bg-gradient-to-r from-blue-600 to-cyan-600 text-white">
                 <h3 className="text-xl font-bold mb-4">Ready to Apply These Insights?</h3>
                 <p className="text-blue-100 mb-4">
-                  Create a CV that follows these 2024 best practices and gets noticed by SA hiring managers.
+                  Create a CV that follows these 2025 best practices and gets noticed by SA hiring managers.
                 </p>
                 <div className="flex flex-wrap gap-4">
                   <a 

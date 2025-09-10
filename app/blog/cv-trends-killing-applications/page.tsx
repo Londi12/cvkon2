@@ -27,7 +27,7 @@ export default function CVTrendsArticle() {
               </div>
               <div className="flex items-center gap-2">
                 <Calendar className="h-4 w-4" />
-                <span>January 10, 2024</span>
+                <span>January 10, 2025</span>
               </div>
               <div className="flex items-center gap-2">
                 <Clock className="h-4 w-4" />
@@ -93,7 +93,7 @@ export default function CVTrendsArticle() {
               </Card>
             </div>
 
-            <h2 className="text-2xl font-bold mb-4 text-white">What Actually Works in 2024</h2>
+            <h2 className="text-2xl font-bold mb-4 text-white">What Actually Works in 2025</h2>
             
             <div className="space-y-4 mb-8">
               <div className="flex items-start gap-3">

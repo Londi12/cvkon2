@@ -117,7 +117,7 @@ export function ATSFloatingPanel({ cvData, currentSection, isOpen = false, onClo
     
     // Skills Analysis (10 points max)
     let skillsScore = 0
-    if (cvData.skills?.trim()) {
+    if (typeof cvData.skills === "string" && cvData.skills.trim()) {
       const skillsList = cvData.skills.split(',').map(s => s.trim()).filter(s => s.length > 0)
       if (skillsList.length >= 8) skillsScore += 10
       else if (skillsList.length >= 5) skillsScore += 8
@@ -187,9 +187,10 @@ export function ATSFloatingPanel({ cvData, currentSection, isOpen = false, onClo
         if (validEdu.some(edu => !edu.graduationDate?.trim())) feedback.push('Add graduation dates')
         break
       case 'skills':
-        if (!cvData.skills?.trim()) feedback.push('Add your skills')
-        else {
-          const skillCount = cvData.skills.split(',').filter(s => s.trim().length > 0).length
+        if (typeof cvData.skills !== "string" || !cvData.skills.trim()) {
+          feedback.push('Add your skills')
+        } else {
+          const skillCount = cvData.skills.split(',').filter((s: string) => s.trim().length > 0).length
           if (skillCount < 5) feedback.push('Add more skills (aim for 5+ skills)')
         }
         break

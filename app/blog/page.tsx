@@ -8,11 +8,11 @@ export default function BlogPage() {
   const blogPosts = [
     {
       id: 1,
-      title: "The South African Job Market in 2024: What HR Professionals Are Really Looking For",
+      title: "The South African Job Market in 2025: What HR Professionals Are Really Looking For",
       excerpt: "Insights from 500+ SA hiring managers on the skills, qualifications, and CV formats that get noticed in today's competitive market.",
       author: "Nomsa Mthembu",
       role: "Senior HR Director, Johannesburg",
-      date: "2024-01-15",
+      date: "2025-01-15",
       readTime: "8 min read",
       category: "Market Insights",
       featured: true
@@ -23,7 +23,7 @@ export default function BlogPage() {
       excerpt: "The outdated CV formats and common mistakes that immediately disqualify candidates in the South African job market.",
       author: "Thabo Molefe",
       role: "Talent Acquisition Lead, Cape Town",
-      date: "2024-01-10",
+      date: "2025-01-10",
       readTime: "6 min read",
       category: "CV Tips"
     },
@@ -33,7 +33,7 @@ export default function BlogPage() {
       excerpt: "Why traditional qualifications are taking a backseat to demonstrable skills and how to showcase yours effectively.",
       author: "Sarah van der Merwe",
       role: "Head of People, Durban",
-      date: "2024-01-05",
+      date: "2025-01-05",
       readTime: "7 min read",
       category: "Hiring Trends"
     }
@@ -105,7 +105,7 @@ export default function BlogPage() {
               </div>
               <div className="flex items-center gap-2">
                 <TrendingUp className="h-4 w-4" />
-                <span>2024 Trends</span>
+                <span>2025 Trends</span>
               </div>
             </div>
           </div>
@@ -163,7 +163,7 @@ export default function BlogPage() {
             <div className="prose max-w-none">
               <p className="text-gray-700 mb-4">
                 After analyzing over 10,000 CVs and conducting interviews with 500+ hiring managers across South Africa's major cities, 
-                we've identified the key trends shaping our job market in 2024.
+                we've identified the key trends shaping our job market in 2025.
               </p>
               <h4 className="text-lg font-semibold mb-3 text-gray-900">What's Changed in SA Hiring</h4>
               <ul className="space-y-2 mb-6">
@@ -181,7 +181,7 @@ export default function BlogPage() {
                 </li>
               </ul>
               <a 
-                href="/blog/sa-job-market-2024" 
+                href="/blog/sa-job-market-2025" 
                 className="inline-block bg-blue-600 text-white px-4 py-2 rounded-lg hover:bg-blue-700 transition-colors"
               >
                 Read Full Article
