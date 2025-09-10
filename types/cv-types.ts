@@ -66,3 +66,5 @@ export type TemplateType =
   | "technical"
   | "graduate"
   | "digital"
+  | "modern-executive"
+  | "creative-portfolio"

@@ -719,6 +719,47 @@ export function CVPreview({ template, className = "", userData }: CVPreviewProps
           </div>
         )
 
+      case "modern-executive":
+        return (
+          <div className={`bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden ${className}`}>
+            <div className="bg-slate-800 text-white p-4">
+              <h1 className="text-xl font-bold">{userData?.personalInfo?.fullName || "Executive Leader"}</h1>
+              <p className="text-sm opacity-90">{userData?.personalInfo?.jobTitle || "Chief Operations Officer"}</p>
+            </div>
+            <div className="p-4 space-y-3">
+              <div className="text-xs text-gray-600">
+                <p>{userData?.personalInfo?.email || "executive@company.com"}</p>
+                <p>{userData?.personalInfo?.phone || "+27 11 555 0123"}</p>
+              </div>
+              <div>
+                <h2 className="text-sm font-semibold text-slate-700 mb-2">EXECUTIVE PROFILE</h2>
+                <p className="text-xs text-gray-600">
+                  {userData?.summary || "Strategic executive with proven leadership in driving organizational transformation and growth."}
+                </p>
+              </div>
+            </div>
+          </div>
+        )
+
+      case "creative-portfolio":
+        return (
+          <div className={`bg-gradient-to-br from-pink-50 to-orange-50 border border-gray-200 rounded-lg shadow-sm overflow-hidden ${className}`}>
+            <div className="p-4 space-y-3">
+              <div className="text-center">
+                <div className="w-16 h-16 bg-gradient-to-r from-pink-400 to-orange-400 rounded-full mx-auto mb-2"></div>
+                <h1 className="text-lg font-bold text-gray-900">{userData?.personalInfo?.fullName || "Creative Artist"}</h1>
+                <p className="text-sm text-gray-600">{userData?.personalInfo?.jobTitle || "Portfolio Designer"}</p>
+              </div>
+              <div>
+                <h2 className="text-sm font-semibold text-pink-600 mb-2">CREATIVE VISION</h2>
+                <p className="text-xs text-gray-600">
+                  {userData?.summary || "Passionate creative professional specializing in visual storytelling and brand identity."}
+                </p>
+              </div>
+            </div>
+          </div>
+        )
+
       default:
         return (
           <div className={`bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden ${className}`}>
