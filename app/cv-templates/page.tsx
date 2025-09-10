@@ -1,5 +1,8 @@
-import { ArrowRight, Filter, Search } from "lucide-react"
+"use client"
+
+import { ArrowRight, Filter, Search, Crown, Star } from "lucide-react"
 import Link from "next/link"
+import { useAuth } from "@/contexts/auth-context"
 
 import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
@@ -8,10 +11,17 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { CVPreview } from "@/components/cv-preview"
 
 export default function CVTemplatesPage() {
+  const { subscriptionTier } = useAuth()
+  
+  const canAccessTemplate = (templateTier: string) => {
+    if (templateTier === 'base') return subscriptionTier === 'base' || subscriptionTier === 'premium'
+    if (templateTier === 'premium') return subscriptionTier === 'premium'
+    return true
+  }
   // Template categories
   const categories = ["All", "Professional", "Modern", "Creative", "Simple", "Executive"]
 
-  // Template data
+  // Template data with subscription tiers
   const templates = [
     {
       id: 1,
@@ -19,6 +29,7 @@ export default function CVTemplatesPage() {
       category: "Professional",
       template: "professional" as const,
       popular: true,
+      tier: "base" as const,
     },
     {
       id: 2,
@@ -26,6 +37,7 @@ export default function CVTemplatesPage() {
       category: "Modern",
       template: "modern" as const,
       popular: false,
+      tier: "premium" as const,
     },
     {
       id: 3,
@@ -33,6 +45,7 @@ export default function CVTemplatesPage() {
       category: "Creative",
       template: "creative" as const,
       popular: true,
+      tier: "premium" as const,
     },
     {
       id: 4,
@@ -40,6 +53,7 @@ export default function CVTemplatesPage() {
       category: "Simple",
       template: "simple" as const,
       popular: false,
+      tier: "base" as const,
     },
     {
       id: 5,
@@ -47,6 +61,7 @@ export default function CVTemplatesPage() {
       category: "Executive",
       template: "executive" as const,
       popular: true,
+      tier: "premium" as const,
     },
     {
       id: 6,
@@ -54,6 +69,7 @@ export default function CVTemplatesPage() {
       category: "Professional",
       template: "technical" as const,
       popular: false,
+      tier: "premium" as const,
     },
     {
       id: 7,
@@ -61,6 +77,7 @@ export default function CVTemplatesPage() {
       category: "Simple",
       template: "graduate" as const,
       popular: false,
+      tier: "base" as const,
     },
     {
       id: 8,
@@ -68,6 +85,23 @@ export default function CVTemplatesPage() {
       category: "Creative",
       template: "digital" as const,
       popular: true,
+      tier: "premium" as const,
+    },
+    {
+      id: 9,
+      name: "Modern Executive",
+      category: "Executive",
+      template: "modern-executive" as const,
+      popular: false,
+      tier: "base" as const,
+    },
+    {
+      id: 10,
+      name: "Creative Portfolio",
+      category: "Creative",
+      template: "creative-portfolio" as const,
+      popular: false,
+      tier: "base" as const,
     },
   ]
 
@@ -150,23 +184,46 @@ export default function CVTemplatesPage() {
                           className="group overflow-hidden border-0 shadow-lg hover:shadow-2xl transition-all duration-500 bg-white hover:scale-105"
                         >
                           <div className="relative">
-                            {template.popular && (
-                              <div className="absolute top-3 right-3 bg-gradient-to-r from-orange-400 to-red-500 text-white text-xs font-bold px-3 py-1 rounded-full z-10 shadow-lg">
-                                🔥 Popular
-                              </div>
-                            )}
+                            <div className="absolute top-3 right-3 z-10 flex flex-col gap-2">
+                              {template.popular && (
+                                <div className="bg-gradient-to-r from-orange-400 to-red-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg">
+                                  🔥 Popular
+                                </div>
+                              )}
+                              {template.tier === 'base' && (
+                                <div className="bg-gradient-to-r from-blue-500 to-blue-600 text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg flex items-center gap-1">
+                                  <Star className="h-3 w-3" />
+                                  Base
+                                </div>
+                              )}
+                              {template.tier === 'premium' && (
+                                <div className="bg-gradient-to-r from-purple-500 to-purple-600 text-white text-xs font-bold px-3 py-1 rounded-full shadow-lg flex items-center gap-1">
+                                  <Crown className="h-3 w-3" />
+                                  Premium
+                                </div>
+                              )}
+                            </div>
                             <div className="h-[350px] p-6 bg-gradient-to-br from-slate-50 to-blue-50">
                               <CVPreview template={template.template} className="h-full" />
                             </div>
                             
                             {/* Hover overlay */}
                             <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 flex items-end justify-center pb-6">
-                              <Link href={`/create?template=${template.id}`}>
-                                <Button className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white shadow-xl transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
-                                  Use This Template
-                                  <ArrowRight className="ml-2 h-4 w-4" />
-                                </Button>
-                              </Link>
+                              {canAccessTemplate(template.tier) ? (
+                                <Link href={`/create?template=${template.id}`}>
+                                  <Button className="bg-gradient-to-r from-blue-500 to-cyan-500 hover:from-blue-600 hover:to-cyan-600 text-white shadow-xl transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+                                    Use This Template
+                                    <ArrowRight className="ml-2 h-4 w-4" />
+                                  </Button>
+                                </Link>
+                              ) : (
+                                <Link href="/pricing">
+                                  <Button className="bg-gradient-to-r from-purple-500 to-purple-600 hover:from-purple-600 hover:to-purple-700 text-white shadow-xl transform translate-y-4 group-hover:translate-y-0 transition-transform duration-300">
+                                    {template.tier === 'base' ? 'Upgrade to Base' : 'Upgrade to Premium'}
+                                    <ArrowRight className="ml-2 h-4 w-4" />
+                                  </Button>
+                                </Link>
+                              )}
                             </div>
                           </div>
                           
@@ -174,11 +231,24 @@ export default function CVTemplatesPage() {
                             <div className="text-center">
                               <h3 className="font-bold text-lg text-slate-900 mb-2">{template.name}</h3>
                               <p className="text-sm text-slate-600 mb-4">{template.category} Style</p>
-                              <Link href={`/create?template=${template.id}`}>
-                                <Button variant="outline" size="sm" className="w-full border-blue-200 text-blue-600 hover:bg-blue-50">
-                                  Preview & Use
-                                </Button>
-                              </Link>
+                              {canAccessTemplate(template.tier) ? (
+                                <Link href={`/create?template=${template.id}`}>
+                                  <Button variant="outline" size="sm" className="w-full border-blue-200 text-blue-600 hover:bg-blue-50">
+                                    Preview & Use
+                                  </Button>
+                                </Link>
+                              ) : (
+                                <Link href="/pricing">
+                                  <Button variant="outline" size="sm" className="w-full border-purple-200 text-purple-600 hover:bg-purple-50">
+                                    {template.tier === 'base' ? 'Upgrade to Base' : 'Upgrade to Premium'}
+                                  </Button>
+                                </Link>
+                              )}
+                              {!canAccessTemplate(template.tier) && (
+                                <p className="text-xs text-gray-500 mt-2">
+                                  Requires {template.tier === 'base' ? 'Base (R99/month)' : 'Premium (R149/month)'}
+                                </p>
+                              )}
                             </div>
                           </CardContent>
                         </Card>

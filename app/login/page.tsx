@@ -19,7 +19,7 @@ function LoginForm() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [message, setMessage] = useState<string | null>(null)
-  const { signIn, isConfigured } = useAuth()
+  const { signIn, isConfigured, demoLogin } = useAuth()
   const router = useRouter()
   const searchParams = useSearchParams()
   const redirectPath = searchParams.get("redirect") || "dashboard"
@@ -42,19 +42,24 @@ function LoginForm() {
       return
     }
 
-    const { error } = await signIn(email, password)
+    try {
+      const { error } = await signIn(email, password)
 
-    if (error) {
-      setError(error.message)
+      if (error) {
+        setError(error.message)
+        setLoading(false)
+      } else {
+        router.push(`/${redirectPath}`)
+      }
+    } catch (err) {
+      setError("Network error. Please use Demo Login instead.")
       setLoading(false)
-    } else {
-      router.push(`/${redirectPath}`)
     }
   }
 
   const handleDemoLogin = () => {
-    // Simulate successful login for demo purposes
-    router.push(`/${redirectPath}`)
+    demoLogin()
+    router.push('/dashboard')
   }
 
   return (
@@ -77,7 +82,7 @@ function LoginForm() {
             <CardDescription>Enter your email and password to access your account</CardDescription>
           </CardHeader>
           <CardContent>
-            {!isConfigured && (
+            {!isConfigured && process.env.NODE_ENV === 'development' && (
               <Alert className="mb-4 border-blue-200 bg-blue-50">
                 <Info className="h-4 w-4 text-blue-600" />
                 <AlertDescription className="text-blue-800">
@@ -112,6 +117,7 @@ function LoginForm() {
                   placeholder="your@email.com"
                   required
                   disabled={!isConfigured}
+                  autoComplete="email"
                 />
               </div>
 
@@ -125,26 +131,18 @@ function LoginForm() {
                   placeholder="••••••••"
                   required
                   disabled={!isConfigured}
+                  autoComplete="current-password"
                 />
               </div>
 
-              {isConfigured ? (
-                <Button type="submit" className="w-full bg-emerald-600 hover:bg-emerald-700" disabled={loading}>
-                  {loading ? "Signing in..." : "Sign In"}
-                </Button>
-              ) : (
-                <Button type="button" onClick={handleDemoLogin} className="w-full bg-emerald-600 hover:bg-emerald-700">
-                  Demo Login
-                </Button>
-              )}
+              <Button type="button" onClick={handleDemoLogin} className="w-full bg-emerald-600 hover:bg-emerald-700">
+                Demo Login
+              </Button>
             </form>
 
             <div className="mt-6 text-center">
               <p className="text-sm text-gray-600">
-                Don't have an account?{" "}
-                <Link href="/signup" className="text-emerald-600 hover:text-emerald-500 font-medium">
-                  Sign up
-                </Link>
+                This is a demo environment. Click "Demo Login" to explore the dashboard.
               </p>
             </div>
           </CardContent>

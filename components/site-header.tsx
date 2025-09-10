@@ -14,6 +14,7 @@ export function SiteHeader() {
   const navigationItems = [
     { href: "/cv-templates", label: "CV Templates" },
     { href: "/cover-letter-templates", label: "Cover Letters" },
+    { href: "/pricing", label: "Pricing" },
     { href: "/blog", label: "Blog" },
     { href: "/faq", label: "FAQ" },
   ]
@@ -58,6 +59,11 @@ export function SiteHeader() {
                   <Button variant="ghost" size="sm" className="text-gray-600 hover:text-gray-900">
                     <User className="h-4 w-4 mr-2" />
                     Dashboard
+                  </Button>
+                </Link>
+                <Link href="/adminlo">
+                  <Button variant="ghost" size="sm" className="text-gray-600 hover:text-gray-900">
+                    Admin
                   </Button>
                 </Link>
                 {isConfigured && (
